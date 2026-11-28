@@ -1,0 +1,83 @@
+query MyTickets {
+  myTickets(page: 1, limit: 10, filter: { status: VALID }) {
+    items {
+      id
+      ticketCode
+      status
+      attendeeName
+      attendeeEmail
+      eventTitle
+      eventStartDate
+      eventEndDate
+      eventTimezone
+      ticketTypeName
+      bookingNumber
+    }
+    meta {
+      total
+      totalPages
+    }
+  }
+}
+
+query MyTicket {
+  myTicket(id: "PASTE_ID") {
+    id
+    ticketCode
+    status
+    checkedInAt
+  }
+}
+
+mutation UpdateAttendee {
+  updateTicketAttendee(
+    id: "PASTE_ID"
+    input: { attendeeName: "Ahmed Ali", attendeeEmail: "ahmed@example.com" }
+  ) {
+    id
+    attendeeName
+    attendeeEmail
+  }
+}
+
+query EventTickets {
+  eventTickets(
+    eventId: "PASTE_EVENT_ID"
+    page: 1
+    limit: 20
+    filter: { status: USED }
+  ) {
+    items {
+      id
+      status
+      attendeeName
+      checkedInAt
+      ticketTypeName
+      bookingNumber
+    }
+    meta {
+      total
+    }
+  }
+}
+
+query EventTicketStats {
+  eventTicketStats(eventId: "PASTE_EVENT_ID") {
+    total
+    valid
+    used
+    cancelled
+    expired
+  }
+}
+
+mutation CheckIn {
+  checkInTicket(ticketCode: "PASTE_TICKET_CODE") {
+    id
+    status
+    checkedInAt
+    attendeeName
+    ticketTypeName
+    bookingNumber
+  }
+}

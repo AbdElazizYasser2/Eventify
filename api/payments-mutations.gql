@@ -1,0 +1,21 @@
+mutation InitiatePayment {
+  initiatePayment(bookingId: "PASTE_BOOKING_ID") {
+    paymentId
+    checkoutUrl
+    expiresAt
+  }
+}
+
+query BookingPayments {
+  bookingPayments(bookingId: "PASTE_BOOKING_ID") {
+    id
+    status
+    paymentMethod
+    amount
+    currency
+    paidAt
+    failedAt
+    refundedAt
+    failureReason
+  }
+}

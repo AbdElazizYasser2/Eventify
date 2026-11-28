@@ -1,0 +1,426 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  ORGANIZER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum OrganizerStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum EventStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum EventVisibility {
+  PUBLIC
+  PRIVATE
+  UNLISTED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CARD
+  WALLET
+  CASH
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum NotificationType {
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+  PAYMENT_SUCCESS
+  PAYMENT_FAILED
+  EVENT_UPDATED
+  EVENT_CANCELLED
+  EVENT_REMINDER
+  SYSTEM
+}
+
+enum TicketStatus {
+  VALID
+  USED
+  CANCELLED
+  EXPIRED
+}
+
+model User {
+  id               String     @id @default(uuid()) @db.Uuid
+  firstName        String     @db.VarChar(100)
+  lastName         String     @db.VarChar(100)
+  email            String     @unique
+  passwordHash     String
+  phone            String?    @unique @db.VarChar(20)
+  avatar           String?    @db.VarChar(500)
+  bio              String?    @db.VarChar(500)
+  timezone         String     @default("Africa/Cairo") @db.VarChar(50)
+  role             UserRole   @default(USER)
+  status           UserStatus @default(ACTIVE)
+  emailVerifiedAt  DateTime?
+  phoneVerifiedAt  DateTime?
+  lastLoginAt      DateTime?
+  resetToken       String?    @unique
+  resetTokenExpiry DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  organizer        Organizer?
+  bookings         Booking[]
+  reviews          Review[]
+  notifications    Notification[]
+  eventFavorites   EventFavorite[]
+  checkedInTickets Ticket[]        @relation("TicketCheckedInBy")
+
+  @@index([role, status])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model Organizer {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @unique @db.Uuid
+  companyName     String          @db.VarChar(150)
+  description     String?         @db.VarChar(2000)
+  website         String?         @db.VarChar(255)
+  logo            String?         @db.VarChar(500)
+  phone           String?         @db.VarChar(20)
+  address         String?         @db.VarChar(255)
+  status          OrganizerStatus @default(PENDING)
+  approvedAt      DateTime?
+  rejectionReason String?         @db.VarChar(500)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  venues Venue[]
+  events Event[]
+
+  @@index([status])
+  @@map("organizers")
+}
+
+model Category {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String  @unique @db.VarChar(100)
+  slug        String  @unique @db.VarChar(120)
+  description String? @db.VarChar(500)
+  image       String? @db.VarChar(500)
+  isActive    Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  venues Venue[]
+  events Event[]
+
+  @@index([isActive, sortOrder])
+  @@map("categories")
+}
+
+model Venue {
+  id          String   @id @default(uuid()) @db.Uuid
+  organizerId String   @db.Uuid
+  categoryId  String   @db.Uuid
+  name        String   @db.VarChar(150)
+  slug        String   @unique @db.VarChar(160)
+  description String?  @db.VarChar(2000)
+  address     String   @db.VarChar(255)
+  city        String   @db.VarChar(100)
+  country     String   @default("Egypt") @db.VarChar(100)
+  latitude    Float?
+  longitude   Float?
+  capacity    Int
+  images      String[] @default([])
+  timezone    String   @default("Africa/Cairo") @db.VarChar(50)
+  isActive    Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organizer Organizer @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  category  Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  events    Event[]
+
+  @@index([organizerId])
+  @@index([categoryId])
+  @@index([city, isActive])
+  @@map("venues")
+}
+
+model Event {
+  id          String   @id @default(uuid()) @db.Uuid
+  organizerId String   @db.Uuid
+  categoryId  String   @db.Uuid
+  venueId     String   @db.Uuid
+  title       String   @db.VarChar(200)
+  slug        String   @unique @db.VarChar(220)
+  description String   @db.Text
+  summary     String?  @db.VarChar(300)
+  coverImage  String?  @db.VarChar(500)
+  images      String[] @default([])
+
+  startDate DateTime
+  endDate   DateTime
+  timezone  String   @default("Africa/Cairo") @db.VarChar(50)
+
+  registrationOpensAt  DateTime?
+  registrationClosesAt DateTime?
+
+  status     EventStatus     @default(DRAFT)
+  visibility EventVisibility @default(PUBLIC)
+
+  maxAttendees Int?
+  minAge       Int?
+
+  publishedAt        DateTime?
+  cancelledAt        DateTime?
+  cancellationReason String?   @db.VarChar(500)
+  rejectionReason    String?   @db.VarChar(500)
+  deletedAt          DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organizer      Organizer       @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  venue          Venue           @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  ticketTypes    TicketType[]
+  bookings       Booking[]
+  tickets        Ticket[]
+  reviews        Review[]
+  eventFavorites EventFavorite[]
+
+  @@index([organizerId])
+  @@index([categoryId])
+  @@index([venueId])
+  @@index([startDate])
+  @@index([status, startDate])
+  @@index([visibility, status])
+  @@map("events")
+}
+
+model TicketType {
+  id          String  @id @default(uuid()) @db.Uuid
+  eventId     String  @db.Uuid
+  name        String  @db.VarChar(100)
+  description String? @db.VarChar(500)
+  price       Decimal @db.Decimal(10, 2)
+  currency    String  @default("EGP") @db.VarChar(3)
+  quantity    Int
+  sold        Int     @default(0)
+
+  saleStartsAt DateTime?
+  saleEndsAt   DateTime?
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event        Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  bookingItems BookingItem[]
+
+  @@index([eventId, isActive])
+  @@map("ticket_types")
+}
+
+model Booking {
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @db.Uuid
+  eventId       String        @db.Uuid
+  bookingNumber String        @unique @db.VarChar(30)
+  status        BookingStatus @default(PENDING)
+  paymentStatus PaymentStatus @default(UNPAID)
+  totalAmount   Decimal       @db.Decimal(10, 2)
+  currency      String        @default("EGP") @db.VarChar(3)
+
+  expiresAt   DateTime?
+  confirmedAt DateTime?
+  cancelledAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  items    BookingItem[]
+  payments Payment[]
+
+  @@index([userId, status])
+  @@index([eventId, status])
+  @@index([status, expiresAt])
+  @@index([createdAt])
+  @@map("bookings")
+}
+
+model BookingItem {
+  id           String  @id @default(uuid()) @db.Uuid
+  bookingId    String  @db.Uuid
+  ticketTypeId String  @db.Uuid
+  quantity     Int
+  unitPrice    Decimal @db.Decimal(10, 2)
+  subtotal     Decimal @db.Decimal(10, 2)
+
+  createdAt DateTime @default(now())
+
+  booking    Booking    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  ticketType TicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict)
+  tickets    Ticket[]
+
+  @@index([bookingId])
+  @@index([ticketTypeId])
+  @@map("booking_items")
+}
+
+model Payment {
+  id            String            @id @default(uuid()) @db.Uuid
+  bookingId     String            @db.Uuid
+  provider      String?           @db.VarChar(50)
+  transactionId String?           @db.VarChar(150)
+  paymentMethod PaymentMethod
+  status        TransactionStatus @default(PENDING)
+  amount        Decimal           @db.Decimal(10, 2)
+  currency      String            @default("EGP") @db.VarChar(3)
+
+  paidAt     DateTime?
+  failedAt   DateTime?
+  refundedAt DateTime?
+
+  failureReason String? @db.VarChar(500)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@unique([provider, transactionId])
+  @@index([bookingId, status])
+  @@index([createdAt])
+  @@index([paidAt])
+  @@map("payments")
+}
+
+model Review {
+  id        String  @id @default(uuid()) @db.Uuid
+  userId    String  @db.Uuid
+  eventId   String  @db.Uuid
+  rating    Int
+  comment   String? @db.VarChar(2000)
+  isVisible Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, eventId])
+  @@index([eventId, rating])
+  @@index([userId])
+  @@map("reviews")
+}
+
+model Notification {
+  id      String           @id @default(uuid()) @db.Uuid
+  userId  String           @db.Uuid
+  title   String           @db.VarChar(200)
+  message String           @db.VarChar(1000)
+  type    NotificationType
+  data    Json?
+  isRead  Boolean          @default(false)
+  readAt  DateTime?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model EventFavorite {
+  id      String @id @default(uuid()) @db.Uuid
+  userId  String @db.Uuid
+  eventId String @db.Uuid
+
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+  @@index([eventId])
+  @@map("event_favorites")
+}
+
+model Ticket {
+  id            String       @id @default(uuid()) @db.Uuid
+  bookingItemId String       @db.Uuid
+  eventId       String       @db.Uuid
+  ticketCode    String       @unique @default(uuid()) @db.VarChar(64)
+  status        TicketStatus @default(VALID)
+  attendeeName  String?      @db.VarChar(200)
+  attendeeEmail String?      @db.VarChar(255)
+
+  checkedInAt DateTime?
+  checkedInBy String?   @db.Uuid
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookingItem     BookingItem @relation(fields: [bookingItemId], references: [id], onDelete: Restrict)
+  event           Event       @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  checkedInByUser User?       @relation("TicketCheckedInBy", fields: [checkedInBy], references: [id], onDelete: SetNull)
+
+  @@index([bookingItemId])
+  @@index([eventId, status])
+  @@index([checkedInBy])
+  @@map("tickets")
+}

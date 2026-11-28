@@ -1,0 +1,43 @@
+mutation AddFavorite {
+  addFavoriteEvent(eventId: "PASTE_EVENT_ID")
+}
+
+mutation RemoveFavorite {
+  removeFavoriteEvent(eventId: "PASTE_EVENT_ID")
+}
+
+query MyFavorites {
+  myFavorites(page: 1, limit: 10, filter: { upcomingOnly: true }) {
+    items {
+      id
+      createdAt
+      event {
+        id
+        title
+        startDate
+        endDate
+        status
+        coverImage
+      }
+    }
+    meta {
+      total
+      totalPages
+      hasNextPage
+    }
+  }
+}
+
+query IsFavorite {
+  isEventFavorite(eventId: "PASTE_EVENT_ID")
+}
+
+query FavoriteIds {
+  myFavoriteEventIds(
+    input: { eventIds: ["PASTE_EVENT_ID_1", "PASTE_EVENT_ID_2"] }
+  )
+}
+
+query FavoritesCount {
+  eventFavoritesCount(eventId: "PASTE_EVENT_ID")
+}

@@ -1,0 +1,163 @@
+query Dashboard {
+  adminDashboard(days: 30) {
+    periodDays
+    periodStart
+    periodEnd
+    users {
+      total
+      active
+      suspended
+      newInPeriod
+    }
+    organizers {
+      status
+      count
+    }
+    events {
+      status
+      count
+    }
+    bookings {
+      status
+      count
+    }
+    bookingsCreatedInPeriod
+    tickets {
+      status
+      count
+    }
+    revenue {
+      currency
+      gross
+      refunded
+      net
+      paymentsCount
+    }
+    attention {
+      pendingOrganizers
+      pendingEvents
+      paymentsNeedingRefund
+      overdueBookings
+    }
+  }
+}
+
+query Revenue {
+  adminRevenue(
+    input: {
+      from: "2026-11-01T00:00:00.000Z"
+      to: "2026-12-01T00:00:00.000Z"
+      groupBy: DAY
+    }
+  ) {
+    period
+    currency
+    gross
+    refunded
+    net
+    paymentsCount
+  }
+}
+
+query RevenueByMonth {
+  adminRevenue(
+    input: {
+      from: "2026-01-01T00:00:00.000Z"
+      to: "2027-01-01T00:00:00.000Z"
+      groupBy: MONTH
+    }
+  ) {
+    period
+    currency
+    gross
+    refunded
+    net
+    paymentsCount
+  }
+}
+
+query Payments {
+  adminPayments(page: 1, limit: 20, filter: { status: SUCCESS }) {
+    items {
+      id
+      bookingNumber
+      userId
+      transactionId
+      paymentMethod
+      status
+      amount
+      currency
+      paidAt
+      refundedAt
+      failureReason
+    }
+    meta {
+      total
+      totalPages
+    }
+  }
+}
+
+query PaymentByTransaction {
+  adminPayments(
+    page: 1
+    limit: 5
+    filter: { transactionId: "PASTE_PAYMOB_TRANSACTION_ID" }
+  ) {
+    items {
+      id
+      status
+      amount
+      bookingId
+    }
+  }
+}
+
+query Payment {
+  adminPayment(id: "PASTE_ID") {
+    id
+    bookingNumber
+    status
+    amount
+    currency
+    transactionId
+    failureReason
+  }
+}
+
+query Bookings {
+  adminBookings(page: 1, limit: 20, filter: { status: PENDING }) {
+    items {
+      id
+      bookingNumber
+      userEmail
+      eventTitle
+      status
+      paymentStatus
+      totalAmount
+      currency
+      itemsCount
+      expiresAt
+      createdAt
+    }
+    meta {
+      total
+      totalPages
+    }
+  }
+}
+
+query FindBooking {
+  adminBookings(
+    page: 1
+    limit: 5
+    filter: { bookingNumber: "BK-20261127-AB12CD34" }
+  ) {
+    items {
+      id
+      status
+      paymentStatus
+      eventTitle
+    }
+  }
+}

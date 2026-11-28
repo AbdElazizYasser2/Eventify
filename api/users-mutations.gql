@@ -1,0 +1,111 @@
+query Me {
+  me {
+    id
+    firstName
+    lastName
+    email
+    phone
+    avatar
+    bio
+    timezone
+    role
+    status
+    emailVerified
+    emailVerifiedAt
+    lastLoginAt
+    createdAt
+  }
+}
+
+mutation UpdateProfile {
+  updateMyProfile(
+    input: {
+      firstName: "Abdelaziz"
+      phone: "+201091471212"
+      avatar: "https://example.com/me.jpg"
+      bio: "Music lover"
+      timezone: "Africa/Cairo"
+    }
+  ) {
+    id
+    firstName
+    phone
+    avatar
+    bio
+    timezone
+    phoneVerifiedAt
+  }
+}
+
+mutation ClearOptionalFields {
+  updateMyProfile(input: { phone: null, avatar: null, bio: null }) {
+    id
+    phone
+    avatar
+    bio
+  }
+}
+
+mutation ChangePassword {
+  changePassword(
+    input: { currentPassword: "Password@123", newPassword: "NewPassword@456" }
+  ) {
+    message
+    accessToken
+  }
+}
+
+mutation RequestEmailVerification {
+  requestEmailVerification
+}
+
+mutation DeleteMyAccount {
+  deleteMyAccount(input: { password: "Password@123" })
+}
+
+mutation VerifyEmail {
+  verifyEmail(token: "PASTE_TOKEN_FROM_EMAIL")
+}
+
+query AdminUsers {
+  adminUsers(page: 1, limit: 20, filter: { status: ACTIVE, search: "ahmed" }) {
+    items {
+      id
+      firstName
+      lastName
+      email
+      role
+      status
+      emailVerified
+      lastLoginAt
+    }
+    meta {
+      total
+      totalPages
+    }
+  }
+}
+
+query AdminUser {
+  adminUser(id: "PASTE_ID") {
+    id
+    email
+    role
+    status
+    updatedAt
+  }
+}
+
+mutation Suspend {
+  adminSetUserStatus(id: "PASTE_ID", input: { status: SUSPENDED }) {
+    id
+    status
+  }
+}
+
+mutation Activate {
+  adminSetUserStatus(id: "PASTE_ID", input: { status: ACTIVE }) {
+    id
+    status
+  }
+}

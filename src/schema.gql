@@ -1,0 +1,488 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+input ApplyOrganizerDto {
+  address: String
+  companyName: String!
+  description: String
+  logo: String
+  phone: String
+  website: String
+}
+
+type BookingDto {
+  bookingNumber: String!
+  cancelledAt: DateTime
+  confirmedAt: DateTime
+  createdAt: DateTime!
+  currency: String!
+  eventId: ID!
+  expiresAt: DateTime
+  id: ID!
+  items: [BookingItemDto!]!
+  paymentStatus: PaymentStatus!
+  status: BookingStatus!
+  totalAmount: Float!
+  updatedAt: DateTime!
+  userId: ID!
+}
+
+type BookingItemDto {
+  id: ID!
+  quantity: Int!
+  subtotal: Float!
+  ticketTypeId: ID!
+  ticketTypeName: String!
+  unitPrice: Float!
+}
+
+input BookingItemInputDto {
+  quantity: Int!
+  ticketTypeId: ID!
+}
+
+enum BookingStatus {
+  CANCELLED
+  CONFIRMED
+  EXPIRED
+  PENDING
+}
+
+input BookingsFilterDto {
+  status: BookingStatus
+}
+
+type CategoryDto {
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  image: String
+  isActive: Boolean!
+  name: String!
+  slug: String!
+  sortOrder: Int!
+  updatedAt: DateTime!
+}
+
+input CreateBookingDto {
+  items: [BookingItemInputDto!]!
+}
+
+input CreateCategoryDto {
+  description: String
+  image: String
+  isActive: Boolean
+  name: String!
+  sortOrder: Int
+}
+
+input CreateEventDto {
+  categoryId: ID!
+  coverImage: String
+  description: String!
+  endDate: DateTime!
+  images: [String!]
+  maxAttendees: Int
+  minAge: Int
+  registrationClosesAt: DateTime
+  registrationOpensAt: DateTime
+  startDate: DateTime!
+  summary: String
+  timezone: String
+  title: String!
+  venueId: ID!
+  visibility: EventVisibility
+}
+
+input CreateTicketTypeDto {
+  description: String
+  isActive: Boolean
+  name: String!
+  price: Float!
+  quantity: Int!
+  saleEndsAt: DateTime
+  saleStartsAt: DateTime
+}
+
+input CreateVenueDto {
+  address: String!
+  capacity: Int!
+  categoryId: ID!
+  city: String!
+  country: String
+  description: String
+  images: [String!]
+  isActive: Boolean
+  latitude: Float
+  longitude: Float
+  name: String!
+  timezone: String
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type EventDto {
+  cancellationReason: String
+  cancelledAt: DateTime
+  categoryId: ID!
+  coverImage: String
+  createdAt: DateTime!
+  description: String!
+  endDate: DateTime!
+  id: ID!
+  images: [String!]!
+  maxAttendees: Int
+  minAge: Int
+  organizerId: ID!
+  publishedAt: DateTime
+  registrationClosesAt: DateTime
+  registrationOpensAt: DateTime
+  slug: String!
+  startDate: DateTime!
+  status: EventStatus!
+  summary: String
+  timezone: String!
+  title: String!
+  updatedAt: DateTime!
+  venueId: ID!
+  visibility: EventVisibility!
+}
+
+input EventReasonDto {
+  reason: String!
+}
+
+enum EventStatus {
+  CANCELLED
+  COMPLETED
+  DRAFT
+  PENDING
+  PUBLISHED
+}
+
+enum EventVisibility {
+  PRIVATE
+  PUBLIC
+  UNLISTED
+}
+
+input EventsFilterDto {
+  categoryId: ID
+  city: String
+  search: String
+  startFrom: DateTime
+  startTo: DateTime
+  venueId: ID
+}
+
+input EventsStatusFilterDto {
+  status: EventStatus
+}
+
+type ManagedEventDto {
+  cancellationReason: String
+  cancelledAt: DateTime
+  categoryId: ID!
+  coverImage: String
+  createdAt: DateTime!
+  description: String!
+  endDate: DateTime!
+  id: ID!
+  images: [String!]!
+  maxAttendees: Int
+  minAge: Int
+  organizerId: ID!
+  publishedAt: DateTime
+  registrationClosesAt: DateTime
+  registrationOpensAt: DateTime
+  rejectionReason: String
+  slug: String!
+  startDate: DateTime!
+  status: EventStatus!
+  summary: String
+  timezone: String!
+  title: String!
+  updatedAt: DateTime!
+  venueId: ID!
+  visibility: EventVisibility!
+}
+
+type ManagedTicketTypeDto {
+  available: Int!
+  createdAt: DateTime!
+  currency: String!
+  description: String
+  eventId: ID!
+  id: ID!
+  isActive: Boolean!
+  isOnSale: Boolean!
+  name: String!
+  price: Float!
+  quantity: Int!
+  saleEndsAt: DateTime
+  saleStartsAt: DateTime
+  sold: Int!
+  updatedAt: DateTime!
+}
+
+type Mutation {
+  applyAsOrganizer(input: ApplyOrganizerDto!): OrganizerDto!
+  approveEvent(id: String!): ManagedEventDto!
+  approveOrganizer(id: String!): OrganizerDto!
+  cancelBooking(id: String!): BookingDto!
+  cancelEvent(id: String!, input: EventReasonDto!): ManagedEventDto!
+  createBooking(eventId: String!, input: CreateBookingDto!): BookingDto!
+  createCategory(input: CreateCategoryDto!): CategoryDto!
+  createEvent(input: CreateEventDto!): ManagedEventDto!
+  createTicketType(eventId: String!, input: CreateTicketTypeDto!): ManagedTicketTypeDto!
+  createVenue(input: CreateVenueDto!): VenueDto!
+  deleteCategory(id: String!): String!
+  deleteEvent(id: String!): String!
+  deleteTicketType(id: String!): String!
+  deleteVenue(id: String!): String!
+  initiatePayment(bookingId: String!): PaymentCheckoutDto!
+  rejectEvent(id: String!, input: EventReasonDto!): ManagedEventDto!
+  rejectOrganizer(id: String!, input: RejectOrganizerDto!): OrganizerDto!
+  submitEvent(id: String!): ManagedEventDto!
+  suspendOrganizer(id: String!): OrganizerDto!
+  updateCategory(id: String!, input: UpdateCategoryDto!): CategoryDto!
+  updateEvent(id: String!, input: UpdateEventDto!): ManagedEventDto!
+  updateMyOrganizerProfile(input: UpdateOrganizerDto!): OrganizerDto!
+  updateTicketType(id: String!, input: UpdateTicketTypeDto!): ManagedTicketTypeDto!
+  updateVenue(id: String!, input: UpdateVenueDto!): VenueDto!
+  withdrawEvent(id: String!): ManagedEventDto!
+}
+
+type OrganizerDto {
+  address: String
+  approvedAt: DateTime
+  companyName: String!
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  logo: String
+  phone: String
+  rejectionReason: String
+  status: OrganizerStatus!
+  updatedAt: DateTime!
+  userId: ID!
+  website: String
+}
+
+enum OrganizerStatus {
+  APPROVED
+  PENDING
+  REJECTED
+  SUSPENDED
+}
+
+input OrganizersFilterDto {
+  status: OrganizerStatus
+}
+
+type PaginatedBookingsDto {
+  items: [BookingDto!]!
+  meta: PaginationMetaDto!
+}
+
+type PaginatedCategoriesDto {
+  items: [CategoryDto!]!
+  meta: PaginationMetaDto!
+}
+
+type PaginatedEventsDto {
+  items: [EventDto!]!
+  meta: PaginationMetaDto!
+}
+
+type PaginatedManagedEventsDto {
+  items: [ManagedEventDto!]!
+  meta: PaginationMetaDto!
+}
+
+type PaginatedOrganizersDto {
+  items: [OrganizerDto!]!
+  meta: PaginationMetaDto!
+}
+
+type PaginatedVenuesDto {
+  items: [VenueDto!]!
+  meta: PaginationMetaDto!
+}
+
+type PaginationMetaDto {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  limit: Int!
+  page: Int!
+  total: Int!
+  totalPages: Int!
+}
+
+type PaymentCheckoutDto {
+  checkoutUrl: String!
+  expiresAt: DateTime
+  paymentId: ID!
+}
+
+type PaymentDto {
+  amount: Float!
+  bookingId: ID!
+  createdAt: DateTime!
+  currency: String!
+  failedAt: DateTime
+  failureReason: String
+  id: ID!
+  paidAt: DateTime
+  paymentMethod: PaymentMethod!
+  refundedAt: DateTime
+  status: TransactionStatus!
+}
+
+enum PaymentMethod {
+  CARD
+  CASH
+  WALLET
+}
+
+enum PaymentStatus {
+  FAILED
+  PAID
+  REFUNDED
+  UNPAID
+}
+
+type Query {
+  adminEvents(filter: EventsStatusFilterDto, limit: Int! = 10, page: Int! = 1): PaginatedManagedEventsDto!
+  bookingPayments(bookingId: String!): [PaymentDto!]!
+  categories(limit: Int! = 10, page: Int! = 1): PaginatedCategoriesDto!
+  category(id: String!): CategoryDto!
+  event(id: String!): EventDto!
+  eventBookings(eventId: String!, filter: BookingsFilterDto, limit: Int! = 10, page: Int! = 1): PaginatedBookingsDto!
+  events(filter: EventsFilterDto, limit: Int! = 10, page: Int! = 1): PaginatedEventsDto!
+  healthCheck: String!
+  manageTicketTypes(eventId: String!): [ManagedTicketTypeDto!]!
+  myBooking(id: String!): BookingDto!
+  myBookings(filter: BookingsFilterDto, limit: Int! = 10, page: Int! = 1): PaginatedBookingsDto!
+  myEvent(id: String!): ManagedEventDto!
+  myEvents(filter: EventsStatusFilterDto, limit: Int! = 10, page: Int! = 1): PaginatedManagedEventsDto!
+  myOrganizerProfile: OrganizerDto
+  myVenues(limit: Int! = 10, page: Int! = 1): PaginatedVenuesDto!
+  organizers(filter: OrganizersFilterDto, limit: Int! = 10, page: Int! = 1): PaginatedOrganizersDto!
+  ticketTypes(eventId: String!): [TicketTypeDto!]!
+  venue(id: String!): VenueDto!
+  venues(filter: VenuesFilterDto, limit: Int! = 10, page: Int! = 1): PaginatedVenuesDto!
+}
+
+input RejectOrganizerDto {
+  reason: String!
+}
+
+type TicketTypeDto {
+  available: Int!
+  currency: String!
+  description: String
+  eventId: ID!
+  id: ID!
+  isOnSale: Boolean!
+  name: String!
+  price: Float!
+  saleEndsAt: DateTime
+  saleStartsAt: DateTime
+}
+
+enum TransactionStatus {
+  FAILED
+  PENDING
+  REFUNDED
+  SUCCESS
+}
+
+input UpdateCategoryDto {
+  description: String
+  image: String
+  isActive: Boolean
+  name: String
+  sortOrder: Int
+}
+
+input UpdateEventDto {
+  categoryId: ID
+  coverImage: String
+  description: String
+  endDate: DateTime
+  images: [String!]
+  maxAttendees: Int
+  minAge: Int
+  registrationClosesAt: DateTime
+  registrationOpensAt: DateTime
+  startDate: DateTime
+  summary: String
+  timezone: String
+  title: String
+  venueId: ID
+  visibility: EventVisibility
+}
+
+input UpdateOrganizerDto {
+  address: String
+  companyName: String
+  description: String
+  logo: String
+  phone: String
+  website: String
+}
+
+input UpdateTicketTypeDto {
+  description: String
+  isActive: Boolean
+  name: String
+  price: Float
+  quantity: Int
+  saleEndsAt: DateTime
+  saleStartsAt: DateTime
+}
+
+input UpdateVenueDto {
+  address: String
+  capacity: Int
+  categoryId: ID
+  city: String
+  country: String
+  description: String
+  images: [String!]
+  isActive: Boolean
+  latitude: Float
+  longitude: Float
+  name: String
+  timezone: String
+}
+
+type VenueDto {
+  address: String!
+  capacity: Int!
+  categoryId: ID!
+  city: String!
+  country: String!
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  images: [String!]!
+  isActive: Boolean!
+  latitude: Float
+  longitude: Float
+  name: String!
+  organizerId: ID!
+  slug: String!
+  timezone: String!
+  updatedAt: DateTime!
+}
+
+input VenuesFilterDto {
+  categoryId: ID
+  city: String
+}

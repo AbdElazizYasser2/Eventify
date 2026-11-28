@@ -1,0 +1,54 @@
+mutation Register {
+  register(
+    input: {
+      firstName: "Abdelaziz"
+      lastName: "Yasser"
+      email: "abdelazizyasser.dev@example.com"
+      password: "Password@123"
+      phone: "+201091471212"
+    }
+  ) {
+    message
+    accessToken
+    user {
+      id
+      firstName
+      lastName
+      email
+      role
+      status
+    }
+  }
+}
+
+mutation Login {
+  login(
+    input: {
+      email: "abdelazizyasser.dev@example.com"
+      password: "Password@123"
+    }
+  ) {
+    message
+    accessToken
+    user {
+      id
+      firstName
+      lastName
+      email
+      role
+      status
+    }
+  }
+}
+
+mutation Logout {
+  logout
+}
+
+mutation ForgotPassword {
+  forgotPassword(email: "abdelazizyasser.dev@example.com")
+}
+
+mutation ResetPassword {
+  resetPassword(token: "PASTE_TOKEN_HERE", newPassword: "NewPassword@123")
+}

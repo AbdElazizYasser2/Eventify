@@ -1,0 +1,107 @@
+query EventReviews {
+  eventReviews(
+    eventId: "PASTE_EVENT_ID"
+    page: 1
+    limit: 10
+    filter: { rating: 5 }
+  ) {
+    items {
+      id
+      rating
+      comment
+      reviewerName
+      createdAt
+    }
+    meta {
+      total
+      totalPages
+    }
+  }
+}
+
+query EventReviewSummary {
+  eventReviewSummary(eventId: "PASTE_EVENT_ID") {
+    averageRating
+    totalReviews
+    ratingCounts {
+      rating
+      count
+    }
+  }
+}
+
+query CanReview {
+  canReviewEvent(eventId: "PASTE_EVENT_ID")
+}
+
+mutation CreateReview {
+  createReview(
+    eventId: "PASTE_EVENT_ID"
+    input: { rating: 5, comment: "Great organization and atmosphere!" }
+  ) {
+    id
+    rating
+    comment
+    reviewerName
+    isVisible
+  }
+}
+
+query MyReview {
+  myReview(eventId: "PASTE_EVENT_ID") {
+    id
+    rating
+    comment
+    isVisible
+  }
+}
+
+query MyReviews {
+  myReviews(page: 1, limit: 10) {
+    items {
+      id
+      eventId
+      rating
+      comment
+      isVisible
+    }
+    meta {
+      total
+    }
+  }
+}
+
+mutation UpdateMyReview {
+  updateMyReview(id: "PASTE_ID", input: { rating: 4, comment: null }) {
+    id
+    rating
+    comment
+  }
+}
+
+mutation DeleteMyReview {
+  deleteMyReview(id: "PASTE_ID")
+}
+
+query AdminReviews {
+  adminReviews(page: 1, limit: 20, filter: { isVisible: true }) {
+    items {
+      id
+      userId
+      eventId
+      rating
+      comment
+      isVisible
+    }
+    meta {
+      total
+    }
+  }
+}
+
+mutation Moderate {
+  moderateReview(id: "PASTE_ID", isVisible: false) {
+    id
+    isVisible
+  }
+}

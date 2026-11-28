@@ -1,0 +1,38 @@
+query MyNotifications {
+  myNotifications(page: 1, limit: 20, filter: { unreadOnly: true }) {
+    items {
+      id
+      type
+      title
+      message
+      isRead
+      createdAt
+      eventId
+      bookingId
+    }
+    meta {
+      total
+      totalPages
+    }
+  }
+}
+
+query UnreadCount {
+  myUnreadNotificationsCount
+}
+
+mutation MarkRead {
+  markNotificationRead(id: "PASTE_ID") {
+    id
+    isRead
+    readAt
+  }
+}
+
+mutation MarkAllRead {
+  markAllNotificationsRead
+}
+
+mutation Delete {
+  deleteNotification(id: "PASTE_ID")
+}

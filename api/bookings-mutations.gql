@@ -1,0 +1,71 @@
+mutation CreateBooking {
+  createBooking(
+    eventId: "PASTE_EVENT_ID"
+    input: { items: [{ ticketTypeId: "PASTE_TICKET_TYPE_ID", quantity: 2 }] }
+  ) {
+    id
+    bookingNumber
+    status
+    paymentStatus
+    totalAmount
+    currency
+    expiresAt
+    items {
+      ticketTypeName
+      quantity
+      unitPrice
+      subtotal
+    }
+  }
+}
+
+query MyBookings {
+  myBookings(page: 1, limit: 10, filter: { status: PENDING }) {
+    items {
+      id
+      bookingNumber
+      status
+      totalAmount
+      expiresAt
+    }
+    meta {
+      total
+      totalPages
+    }
+  }
+}
+
+query MyBooking {
+  myBooking(id: "PASTE_ID") {
+    id
+    status
+    items {
+      ticketTypeName
+      quantity
+    }
+  }
+}
+
+mutation CancelBooking {
+  cancelBooking(id: "PASTE_ID") {
+    id
+    status
+    cancelledAt
+  }
+}
+
+query EventBookings {
+  eventBookings(eventId: "PASTE_EVENT_ID", page: 1, limit: 10) {
+    items {
+      id
+      userId
+      bookingNumber
+      status
+      paymentStatus
+      totalAmount
+    }
+    meta {
+      total
+    }
+  }
+}

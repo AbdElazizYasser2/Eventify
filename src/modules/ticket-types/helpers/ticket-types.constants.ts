@@ -1,0 +1,1 @@
+export const MAX_TICKET_TYPES_PER_EVENT = 20;

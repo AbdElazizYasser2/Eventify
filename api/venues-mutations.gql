@@ -1,0 +1,80 @@
+query Venues {
+  venues(page: 1, limit: 10, filter: { city: "Cairo" }) {
+    items {
+      id
+      name
+      slug
+      city
+      capacity
+      isActive
+    }
+    meta {
+      total
+      totalPages
+      hasNextPage
+    }
+  }
+}
+
+query Venue {
+  venue(id: "PASTE_ID") {
+    id
+    name
+    slug
+    address
+    city
+    country
+    latitude
+    longitude
+    capacity
+    images
+    timezone
+  }
+}
+
+mutation CreateVenue {
+  createVenue(
+    input: {
+      categoryId: "PASTE_CATEGORY_ID"
+      name: "Cairo Opera House"
+      description: "Main hall"
+      address: "Gezira, Zamalek"
+      city: "Cairo"
+      latitude: 30.0422
+      longitude: 31.2245
+      capacity: 1200
+      images: ["https://example.com/venue1.jpg"]
+    }
+  ) {
+    id
+    name
+    slug
+    organizerId
+    categoryId
+  }
+}
+
+query MyVenues {
+  myVenues(page: 1, limit: 10) {
+    items {
+      id
+      name
+      isActive
+    }
+    meta {
+      total
+    }
+  }
+}
+
+mutation UpdateVenue {
+  updateVenue(id: "PASTE_ID", input: { capacity: 1500, isActive: true }) {
+    id
+    capacity
+    isActive
+  }
+}
+
+mutation DeleteVenue {
+  deleteVenue(id: "PASTE_ID")
+}

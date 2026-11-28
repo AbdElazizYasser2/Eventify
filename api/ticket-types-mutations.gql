@@ -1,0 +1,59 @@
+query TicketTypes {
+  ticketTypes(eventId: "PASTE_EVENT_ID") {
+    id
+    name
+    description
+    price
+    currency
+    available
+    saleStartsAt
+    saleEndsAt
+    isOnSale
+  }
+}
+
+query ManageTicketTypes {
+  manageTicketTypes(eventId: "PASTE_EVENT_ID") {
+    id
+    name
+    price
+    quantity
+    sold
+    available
+    isActive
+    isOnSale
+  }
+}
+
+mutation CreateTicketType {
+  createTicketType(
+    eventId: "PASTE_EVENT_ID"
+    input: {
+      name: "General Admission"
+      description: "Standing area"
+      price: 250
+      quantity: 500
+      saleEndsAt: "2027-07-10T17:00:00.000Z"
+    }
+  ) {
+    id
+    name
+    price
+    quantity
+    sold
+    currency
+  }
+}
+
+mutation UpdateTicketType {
+  updateTicketType(id: "PASTE_ID", input: { price: 300, quantity: 600 }) {
+    id
+    price
+    quantity
+    sold
+  }
+}
+
+mutation DeleteTicketType {
+  deleteTicketType(id: "PASTE_ID")
+}

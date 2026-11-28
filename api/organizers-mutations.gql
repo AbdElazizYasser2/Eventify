@@ -1,0 +1,72 @@
+mutation Apply {
+  applyAsOrganizer(
+    input: {
+      companyName: "Cairo Events Co."
+      description: "We organize concerts and conferences"
+      website: "https://cairoevents.example.com"
+      phone: "+201091471212"
+    }
+  ) {
+    id
+    companyName
+    status
+  }
+}
+
+query MyProfile {
+  myOrganizerProfile {
+    id
+    companyName
+    status
+    rejectionReason
+  }
+}
+
+mutation UpdateMine {
+  updateMyOrganizerProfile(input: { description: "Updated description" }) {
+    id
+    description
+  }
+}
+
+query Organizers {
+  organizers(page: 1, limit: 10, filter: { status: PENDING }) {
+    items {
+      id
+      companyName
+      status
+      userId
+    }
+    meta {
+      total
+      totalPages
+      hasNextPage
+    }
+  }
+}
+
+mutation Approve {
+  approveOrganizer(id: "PASTE_ID") {
+    id
+    status
+    approvedAt
+  }
+}
+
+mutation Reject {
+  rejectOrganizer(
+    id: "PASTE_ID"
+    input: { reason: "Missing company details" }
+  ) {
+    id
+    status
+    rejectionReason
+  }
+}
+
+mutation Suspend {
+  suspendOrganizer(id: "PASTE_ID") {
+    id
+    status
+  }
+}

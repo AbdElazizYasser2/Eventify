@@ -1,0 +1,133 @@
+query Events {
+  events(page: 1, limit: 10, filter: { city: "Cairo", search: "concert" }) {
+    items {
+      id
+      title
+      slug
+      startDate
+      endDate
+      status
+      venueId
+      categoryId
+    }
+    meta {
+      total
+      totalPages
+      hasNextPage
+    }
+  }
+}
+
+query Event {
+  event(id: "PASTE_ID") {
+    id
+    title
+    description
+    status
+    cancellationReason
+    startDate
+    endDate
+    timezone
+    maxAttendees
+  }
+}
+
+mutation CreateEvent {
+  createEvent(
+    input: {
+      categoryId: "PASTE_CATEGORY_ID"
+      venueId: "PASTE_VENUE_ID"
+      title: "Summer Music Night"
+      description: "An open-air concert with live bands."
+      startDate: "2027-07-10T18:00:00.000Z"
+      endDate: "2027-07-10T23:00:00.000Z"
+      registrationOpensAt: "2027-06-01T09:00:00.000Z"
+      registrationClosesAt: "2027-07-10T17:00:00.000Z"
+      maxAttendees: 800
+      minAge: 16
+    }
+  ) {
+    id
+    slug
+    status
+    timezone
+  }
+}
+
+query MyEvents {
+  myEvents(page: 1, limit: 10, filter: { status: DRAFT }) {
+    items {
+      id
+      title
+      status
+      rejectionReason
+    }
+    meta {
+      total
+    }
+  }
+}
+
+mutation UpdateEvent {
+  updateEvent(
+    id: "PASTE_ID"
+    input: { summary: "Live bands under the stars" }
+  ) {
+    id
+    summary
+    status
+  }
+}
+
+mutation Submit {
+  submitEvent(id: "PASTE_ID") {
+    id
+    status
+  }
+}
+mutation Withdraw {
+  withdrawEvent(id: "PASTE_ID") {
+    id
+    status
+  }
+}
+
+mutation Cancel {
+  cancelEvent(id: "PASTE_ID", input: { reason: "Venue unavailable" }) {
+    id
+    status
+    cancelledAt
+    cancellationReason
+  }
+}
+
+mutation Delete {
+  deleteEvent(id: "PASTE_ID")
+}
+
+query AdminEvents {
+  adminEvents(page: 1, limit: 10, filter: { status: PENDING }) {
+    items {
+      id
+      title
+      status
+      organizerId
+    }
+  }
+}
+
+mutation Approve {
+  approveEvent(id: "PASTE_ID") {
+    id
+    status
+    publishedAt
+  }
+}
+
+mutation Reject {
+  rejectEvent(id: "PASTE_ID", input: { reason: "Description is too vague" }) {
+    id
+    status
+    rejectionReason
+  }
+}

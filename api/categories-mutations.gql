@@ -1,0 +1,54 @@
+query Categories {
+  categories(page: 1, limit: 10) {
+    items {
+      id
+      name
+      slug
+      isActive
+      sortOrder
+    }
+    meta {
+      total
+      totalPages
+      hasNextPage
+    }
+  }
+}
+
+query Category {
+  category(id: "PASTE_ID") {
+    id
+    name
+    slug
+    description
+  }
+}
+
+mutation CreateCategory {
+  createCategory(
+    input: {
+      name: "Music"
+      description: "Concerts and live shows"
+      sortOrder: 1
+    }
+  ) {
+    id
+    name
+    slug
+  }
+}
+
+mutation UpdateCategory {
+  updateCategory(
+    id: "PASTE_ID"
+    input: { description: "Updated description" }
+  ) {
+    id
+    name
+    description
+  }
+}
+
+mutation DeleteCategory {
+  deleteCategory(id: "PASTE_ID")
+}
